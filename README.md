@@ -6,7 +6,9 @@ through your daily debrief from Grok Bot.
 **Status:** Version 0.1.0 is a submission candidate with
 [public source on GitHub](https://github.com/mindyournow/grok-bot-plugin).
 It is not listed in Grok Bot. Package validation and public OAuth discovery
-checks have passed; installation and authenticated use inside Grok Bot remain untested.
+checks have passed. On 2026-11-29 it was added in Grok Bot as a custom
+connector, signed in, and used to read tasks; see [verification](docs/verification.md).
+Installing the packaged plugin from the catalog remains untested.
 
 ## What it includes
 
