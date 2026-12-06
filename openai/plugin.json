@@ -1,0 +1,35 @@
+{
+  "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
+  "name": "mind-your-now",
+  "version": "0.1.0",
+  "description": "Manage tasks and daily planning in Mind Your Now. Connect your account to review priorities, capture tasks, and work through your Daily Debrief.",
+  "author": { "name": "Mind Your Now", "email": "support@mindyournow.com", "url": "https://www.mindyournow.com" },
+  "homepage": "https://www.mindyournow.com",
+  "repository": "https://github.com/mindyournow/grok-bot-plugin",
+  "license": "MIT",
+  "keywords": ["productivity", "tasks", "planning", "daily-debrief"],
+  "extensions": {
+    "com.openai": {
+      "interface": {
+        "displayName": "Mind Your Now",
+        "shortDescription": "Plan your day and your tasks",
+        "longDescription": "Mind Your Now is a planning app built on Michael Linenberger's Master Your Now method. Connect your account to see your tasks by urgency zone (Critical Now, Opportunity Now, Over the Horizon, Parking Lot), add and update tasks, complete or archive them, set timers and reminders, and work through your Daily Debrief, a short review of your day with suggested changes you can accept or skip. Mind Your Now changes your data only when you ask. You sign in with your own Mind Your Now account; the plugin holds no credentials.",
+        "developerName": "Mind Your Now",
+        "category": "Productivity",
+        "capabilities": [],
+        "websiteURL": "https://www.mindyournow.com",
+        "supportURL": "https://www.mindyournow.com/docs/features/mcp-setup#get-help",
+        "privacyPolicyURL": "https://www.mindyournow.com/privacy-policy",
+        "termsOfServiceURL": "https://www.mindyournow.com/terms-of-service",
+        "defaultPrompt": [
+          "What are my Critical Now tasks today?",
+          "Add a task to call the dentist tomorrow.",
+          "Walk me through my Daily Debrief."
+        ],
+        "brandColor": "#007DB0",
+        "logo": "./assets/logo-square.png",
+        "composerIcon": "./assets/logo-square.png"
+      }
+    }
+  }
+}
