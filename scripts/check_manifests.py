@@ -1,0 +1,190 @@
+#!/usr/bin/env python3
+"""Contract check for every Mind Your Now package format in this repo.
+
+Usage: python3 scripts/check_manifests.py [repo-root]
+
+Exits 0 when every rule holds, else 1 with one line per failure. The rules:
+every manifest has the same name and version; every MCP config names the one
+server with the one URL (and the transport type its client expects); no
+top-level bin/ and no root plugin.json; the OpenAI listing fields stay inside
+OpenAI's limits; the README has real prose; no credential-looking text.
+Python 3 standard library only.
+"""
+
+import json
+import re
+import sys
+import zipfile
+from pathlib import Path
+
+NAME = "mind-your-now"
+SERVER_URL = "https://api.mindyournow.com/mcp"
+MANIFESTS = [
+    ".cursor-plugin/plugin.json",
+    ".claude-plugin/plugin.json",
+    "openai/plugin.json",
+    "gemini-extension.json",
+]
+INTERFACE_LIMITS = {
+    "displayName": 30,
+    "shortDescription": 30,
+    "longDescription": 4000,
+    "developerName": 80,
+}
+INTERFACE_URLS = ("websiteURL", "supportURL", "privacyPolicyURL", "termsOfServiceURL")
+INTERFACE_ICONS = ("logo", "composerIcon")
+MIN_README_WORDS = 40
+SECRET_PATTERNS = ("Bearer ", "client_secret", "api_key=")
+SECRET_SCAN_SKIP = {".git", "dist", "assets", "scripts"}
+
+
+class Checker:
+    def __init__(self, root):
+        self.root = root
+        self.failures = []
+
+    def fail(self, message):
+        self.failures.append(message)
+
+    def load(self, relative):
+        path = self.root / relative
+        try:
+            with open(path, encoding="utf-8") as handle:
+                return json.load(handle)
+        except FileNotFoundError:
+            self.fail(f"{relative}: missing")
+        except (OSError, json.JSONDecodeError) as error:
+            self.fail(f"{relative}: cannot parse ({error})")
+        return None
+
+    def check_names_and_versions(self):
+        versions = {}
+        for relative in MANIFESTS:
+            manifest = self.load(relative)
+            if manifest is None:
+                continue
+            if manifest.get("name") != NAME:
+                self.fail(f"{relative}: name is {manifest.get('name')!r}, expected {NAME!r}")
+            versions[relative] = manifest.get("version")
+        if len(set(versions.values())) > 1:
+            listed = ", ".join(f"{path}={version}" for path, version in versions.items())
+            self.fail(f"version mismatch across manifests: {listed}")
+
+    def check_server_map(self, label, config, expected_type):
+        servers = config.get("mcpServers") if isinstance(config, dict) else None
+        if not isinstance(servers, dict) or len(servers) != 1:
+            count = len(servers) if isinstance(servers, dict) else 0
+            self.fail(f"{label}: expected exactly one MCP server, found {count}")
+            return
+        key, entry = next(iter(servers.items()))
+        if key != NAME:
+            self.fail(f"{label}: server is keyed {key!r}, expected {NAME!r}")
+        if not isinstance(entry, dict):
+            self.fail(f"{label}: server entry is not an object")
+            return
+        if entry.get("url") != SERVER_URL:
+            self.fail(f"{label}: server url is {entry.get('url')!r}, expected {SERVER_URL!r}")
+        if expected_type is not None and entry.get("type") != expected_type:
+            self.fail(f"{label}: server type is {entry.get('type')!r}, expected {expected_type!r}")
+
+    def check_servers(self):
+        for relative, expected_type in (("mcp.json", None), (".mcp.json", "http"), ("gemini-extension.json", "http")):
+            config = self.load(relative)
+            if config is not None:
+                self.check_server_map(relative, config, expected_type)
+        zips = sorted((self.root / "dist").glob("*.zip"), key=lambda path: path.stat().st_mtime)
+        if zips:
+            newest = zips[-1]
+            label = f"dist/{newest.name}:mcp.json"
+            try:
+                with zipfile.ZipFile(newest) as archive:
+                    config = json.loads(archive.read("mcp.json"))
+            except (KeyError, OSError, zipfile.BadZipFile, json.JSONDecodeError) as error:
+                self.fail(f"{label}: cannot read ({error})")
+                return
+            self.check_server_map(label, config, "streamable-http")
+
+    def check_layout(self):
+        if (self.root / "bin").exists():
+            self.fail("bin: a top-level bin/ path is not allowed (claude.ai refuses it)")
+        if (self.root / "plugin.json").exists():
+            self.fail("plugin.json: a root plugin.json is a second Grok manifest; keep it at openai/plugin.json")
+
+    def check_openai_interface(self):
+        manifest = self.load("openai/plugin.json")
+        if manifest is None:
+            return
+        interface = manifest.get("extensions", {}).get("com.openai", {}).get("interface")
+        if not isinstance(interface, dict):
+            self.fail("openai/plugin.json: extensions.com.openai.interface is missing")
+            return
+        for field, limit in INTERFACE_LIMITS.items():
+            value = interface.get(field)
+            if not isinstance(value, str) or not value:
+                self.fail(f"openai/plugin.json: interface.{field} is missing")
+            elif len(value) > limit:
+                self.fail(f"openai/plugin.json: interface.{field} has {len(value)} characters, limit {limit}")
+        prompts = interface.get("defaultPrompt", [])
+        if not isinstance(prompts, list) or len(prompts) > 3:
+            self.fail("openai/plugin.json: interface.defaultPrompt must be a list of at most 3 entries")
+        else:
+            if len(set(prompts)) != len(prompts):
+                self.fail("openai/plugin.json: interface.defaultPrompt entries must be unique")
+            for prompt in prompts:
+                if not isinstance(prompt, str) or len(prompt) > 128:
+                    self.fail(f"openai/plugin.json: interface.defaultPrompt entry over 128 characters: {prompt!r}")
+        for field in INTERFACE_URLS:
+            value = interface.get(field)
+            if not isinstance(value, str) or not value.startswith("https://") or len(value) > 1024:
+                self.fail(f"openai/plugin.json: interface.{field} must be an https URL of at most 1024 characters")
+        for field in INTERFACE_ICONS:
+            value = interface.get(field)
+            if value and not (self.root / value).is_file():
+                self.fail(f"openai/plugin.json: interface.{field} {value} does not exist")
+
+    def check_readme(self):
+        path = self.root / "README.md"
+        if not path.is_file():
+            self.fail("README.md: missing")
+            return
+        prose = re.sub(r"^```.*?^```", " ", path.read_text(encoding="utf-8"), flags=re.MULTILINE | re.DOTALL)
+        words = len(prose.split())
+        if words < MIN_README_WORDS:
+            self.fail(f"README.md: {words} words outside code fences, need at least {MIN_README_WORDS}")
+
+    def check_secrets(self):
+        for path in sorted(self.root.rglob("*")):
+            relative = path.relative_to(self.root)
+            if not path.is_file() or relative.parts[0] in SECRET_SCAN_SKIP:
+                continue
+            try:
+                text = path.read_text(encoding="utf-8")
+            except (OSError, UnicodeDecodeError):
+                continue
+            for pattern in SECRET_PATTERNS:
+                if pattern in text:
+                    self.fail(f"{relative}: contains {pattern!r}")
+
+    def run(self):
+        self.check_names_and_versions()
+        self.check_servers()
+        self.check_layout()
+        self.check_openai_interface()
+        self.check_readme()
+        self.check_secrets()
+        return self.failures
+
+
+def main(argv):
+    root = Path(argv[1]).resolve() if len(argv) > 1 else Path(__file__).resolve().parent.parent
+    failures = Checker(root).run()
+    for failure in failures:
+        print(failure)
+    if failures:
+        return 1
+    print("check_manifests: all checks passed")
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main(sys.argv))
