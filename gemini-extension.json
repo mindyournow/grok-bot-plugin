@@ -1,0 +1,8 @@
+{
+  "name": "mind-your-now",
+  "version": "0.1.0",
+  "description": "Manage tasks and daily planning in Mind Your Now: priorities, task capture, timers, and your Daily Debrief.",
+  "mcpServers": {
+    "mind-your-now": { "url": "https://api.mindyournow.com/mcp", "type": "http" }
+  }
+}
