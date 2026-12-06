@@ -21,6 +21,13 @@ account to review priorities, capture tasks, and work through your daily debrief
 
 **Logo:** `assets/logo-square.png` (512x512, white plate)
 
+## Submission record
+
+- **2026-12-06:** submitted through xAI's Submit a Plugin form with the listing
+  destination **Grok Bot**. Waiting on xAI's review. No listing URL yet.
+
+When xAI accepts it, do step 5 below.
+
 ## Submission
 
 1. Use the public source repository at

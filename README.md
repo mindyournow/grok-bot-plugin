@@ -3,9 +3,10 @@
 Connect your Mind Your Now account to manage tasks, review priorities, and work
 through your daily debrief from Grok Bot.
 
-**Status:** Version 0.1.0 is a submission candidate with
-[public source on GitHub](https://github.com/mindyournow/grok-bot-plugin).
-It is not listed in Grok Bot. Package validation and public OAuth discovery
+**Status:** Version 0.1.0 was submitted to xAI's Grok Bot plugin catalog on
+2026-12-06 and is waiting on xAI's review. Its
+[public source is on GitHub](https://github.com/mindyournow/grok-bot-plugin).
+It is not listed in Grok Bot yet. Package validation and public OAuth discovery
 checks have passed. On 2026-11-29 it was added in Grok Bot as a custom
 connector, signed in, and used to read tasks; see [verification](docs/verification.md).
 Installing the packaged plugin from the catalog remains untested.
@@ -60,7 +61,7 @@ validation, and [verification](docs/verification.md) for completed checks.
 
 ## Troubleshooting
 
-- **Not in the catalog:** This candidate needs publication and catalog approval.
+- **Not in the catalog:** The listing was submitted on 2026-12-06 and waits on xAI's review. Until then, add `https://api.mindyournow.com/mcp` as a custom connector.
 - **Disabled by team admin:** Ask the team administrator to enable the plugin.
 - **Authorization required:** Reopen the provider sign-in from the plugin connection.
 - **HTTP 403 before sign-in:** MYN's edge protection can reject some client
