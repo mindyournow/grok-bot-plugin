@@ -1,0 +1,5 @@
+{
+  "mcpServers": {
+    "myn": { "serverUrl": "https://api.mindyournow.com/mcp" }
+  }
+}

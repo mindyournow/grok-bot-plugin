@@ -80,9 +80,14 @@ The public endpoint probes are useful prerequisites, not substitutes for these c
 
 ## Other catalogs
 
-The Claude, OpenAI (ChatGPT and Codex) and Gemini CLI submissions are described
+The Claude, OpenAI (ChatGPT and Codex) and Antigravity CLI routes are described
 in `docs/guides/CATALOG-SUBMISSIONS.md` in the MYN docs repository. That guide
 holds every value to paste or upload for each portal.
+
+Antigravity CLI installs this repository directly
+(`agy plugin install https://github.com/mindyournow/grok-bot-plugin`) from
+`.antigravity-plugin/plugin.json` and `mcp_config.json`; no submission is
+needed for that.
 
 `.cursor-plugin/plugin.json` and `mcp.json` must not change while xAI's review
 is open: they are the Grok Bot package xAI is reviewing. Every other catalog has

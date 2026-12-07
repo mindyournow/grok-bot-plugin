@@ -1,0 +1,18 @@
+{
+  "$schema": "https://antigravity.google/schemas/v1/plugin.json",
+  "name": "mind-your-now",
+  "displayName": "Mind Your Now",
+  "version": "0.1.0",
+  "description": "Manage tasks and daily planning in Mind Your Now. Connect your account to review priorities, capture tasks, and work through your Daily Debrief.",
+  "author": { "name": "Mind Your Now", "url": "https://www.mindyournow.com" },
+  "homepage": "https://www.mindyournow.com/docs/features/mcp-setup",
+  "repository": "https://github.com/mindyournow/grok-bot-plugin",
+  "license": "MIT",
+  "keywords": ["productivity", "tasks", "planning", "daily-debrief", "mind-your-now"],
+  "logo": "assets/logo-square.png",
+  "suggestedPrompts": [
+    "What are my Critical Now tasks today?",
+    "Add a task to call the dentist tomorrow.",
+    "Walk me through my Daily Debrief."
+  ]
+}
