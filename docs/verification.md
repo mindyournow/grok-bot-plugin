@@ -1,7 +1,7 @@
 # Candidate verification
 
 Package and endpoint checks ran on 2026-09-09 UTC. An in-app run against
-production ran on 2026-11-29. An Antigravity CLI install ran on 2026-12-07.
+production ran on 2026-11-29. Antigravity CLI installs ran on 2026-12-07, from the branch and then from `main`.
 
 | Check | Result |
 | --- | --- |
@@ -75,8 +75,7 @@ did not run `agy update`. `agy plugin list --json` printed `[]` before the run.
 | Sign in to Mind Your Now through `/plugin` | Not run: agy is not signed in on this machine (it opened at `You are currently not signed in. Select login method`); signing in to agy (Google) and allowing Mind Your Now access in the browser are the operator's steps |
 | Authenticated tool call (list Critical Now tasks) | Not run: depends on the sign-in above |
 | `agy plugin uninstall mind-your-now` | `Uninstalled plugin "mind-your-now"`; `agy plugin list --json` printed `[]`, the starting state |
-
-The documented command resolves main; run it again after this branch merges and add its row.
+| Documented command on `main` (`97ea338`, after this branch merged), 2026-12-07 at 17:21 UTC, `agy` 1.5.25: `agy plugin install https://github.com/mindyournow/grok-bot-plugin` | Installed: `✔ skills : 1 installed (mind-your-now)`, `✔ mcpServers : 1 installed (myn)`, followed by the same sign-in hint. `agy plugin list --json` showed name `mind-your-now`, version `0.1.0`, source `antigravity`, mcpServers `myn`. Then `agy plugin uninstall mind-your-now`; the list printed `[]` again. Sign-in and a tool call stay Not run for the reason above |
 
 ## Edge protection observation
 
