@@ -77,3 +77,14 @@ plugin. No live task changes were performed while preparing this candidate.
 
 Record results without account content, tokens, cookies, or authorization codes.
 The public endpoint probes are useful prerequisites, not substitutes for these checks.
+
+## Other catalogs
+
+The Claude, OpenAI (ChatGPT and Codex) and Gemini CLI submissions are described
+in `docs/guides/CATALOG-SUBMISSIONS.md` in the MYN docs repository. That guide
+holds every value to paste or upload for each portal.
+
+`.cursor-plugin/plugin.json` and `mcp.json` must not change while xAI's review
+is open: they are the Grok Bot package xAI is reviewing. Every other catalog has
+its own files (see the README's package layout), and
+`python3 scripts/check_manifests.py` keeps them in step.

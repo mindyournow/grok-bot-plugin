@@ -1,0 +1,5 @@
+{
+  "mcpServers": {
+    "mind-your-now": { "type": "http", "url": "https://api.mindyournow.com/mcp" }
+  }
+}

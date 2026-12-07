@@ -1,0 +1,16 @@
+{
+  "name": "mind-your-now",
+  "displayName": "Mind Your Now",
+  "version": "0.1.0",
+  "description": "Manage tasks and daily planning in Mind Your Now. Connect your account to review priorities, capture tasks, and work through your Daily Debrief.",
+  "author": { "name": "Mind Your Now", "email": "support@mindyournow.com", "url": "https://www.mindyournow.com" },
+  "license": "MIT",
+  "homepage": "https://www.mindyournow.com/docs/features/mcp-setup",
+  "repository": "https://github.com/mindyournow/grok-bot-plugin",
+  "keywords": ["productivity", "tasks", "planning", "daily-debrief", "mind-your-now"],
+  "icon": "./assets/logo-square.png",
+  "documentationUrl": "https://www.mindyournow.com/docs/features/mcp-setup",
+  "supportUrl": "https://www.mindyournow.com/docs/features/mcp-setup#get-help",
+  "privacyPolicyUrl": "https://www.mindyournow.com/privacy-policy",
+  "termsOfServiceUrl": "https://www.mindyournow.com/terms-of-service"
+}
