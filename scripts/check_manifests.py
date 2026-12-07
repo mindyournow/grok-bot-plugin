@@ -8,6 +8,9 @@ every manifest has the same name and version; every MCP config names the one
 server with the one URL (and the transport type its client expects); no
 top-level bin/ and no root plugin.json; the OpenAI listing fields stay inside
 OpenAI's limits; the README has real prose; no credential-looking text.
+The Antigravity CLI manifest sits in .antigravity-plugin/plugin.json (its logo
+file must exist), and its MCP file is mcp_config.json: one server keyed myn
+holding only serverUrl.
 Python 3 standard library only.
 """
 
@@ -19,11 +22,14 @@ from pathlib import Path
 
 NAME = "mind-your-now"
 SERVER_URL = "https://api.mindyournow.com/mcp"
+ANTIGRAVITY_MANIFEST = ".antigravity-plugin/plugin.json"
+ANTIGRAVITY_SERVER_KEY = "myn"  # short key: agy caps mcp_<plugin>_<server>_<tool> at 64 characters
 MANIFESTS = [
     ".cursor-plugin/plugin.json",
     ".claude-plugin/plugin.json",
     "openai/plugin.json",
     "gemini-extension.json",
+    ANTIGRAVITY_MANIFEST,
 ]
 INTERFACE_LIMITS = {
     "displayName": 30,
@@ -70,20 +76,20 @@ class Checker:
             listed = ", ".join(f"{path}={version}" for path, version in versions.items())
             self.fail(f"version mismatch across manifests: {listed}")
 
-    def check_server_map(self, label, config, expected_type):
+    def check_server_map(self, label, config, expected_type, expected_key=NAME, url_field="url"):
         servers = config.get("mcpServers") if isinstance(config, dict) else None
         if not isinstance(servers, dict) or len(servers) != 1:
             count = len(servers) if isinstance(servers, dict) else 0
             self.fail(f"{label}: expected exactly one MCP server, found {count}")
             return
         key, entry = next(iter(servers.items()))
-        if key != NAME:
-            self.fail(f"{label}: server is keyed {key!r}, expected {NAME!r}")
+        if key != expected_key:
+            self.fail(f"{label}: server is keyed {key!r}, expected {expected_key!r}")
         if not isinstance(entry, dict):
             self.fail(f"{label}: server entry is not an object")
             return
-        if entry.get("url") != SERVER_URL:
-            self.fail(f"{label}: server url is {entry.get('url')!r}, expected {SERVER_URL!r}")
+        if entry.get(url_field) != SERVER_URL:
+            self.fail(f"{label}: server {url_field} is {entry.get(url_field)!r}, expected {SERVER_URL!r}")
         if expected_type is not None and entry.get("type") != expected_type:
             self.fail(f"{label}: server type is {entry.get('type')!r}, expected {expected_type!r}")
 
@@ -92,6 +98,12 @@ class Checker:
             config = self.load(relative)
             if config is not None:
                 self.check_server_map(relative, config, expected_type)
+        config = self.load("mcp_config.json")
+        if config is not None:
+            self.check_server_map("mcp_config.json", config, None, ANTIGRAVITY_SERVER_KEY, "serverUrl")
+            entry = (config.get("mcpServers") or {}).get(ANTIGRAVITY_SERVER_KEY)
+            if isinstance(entry, dict) and set(entry) != {"serverUrl"}:
+                self.fail("mcp_config.json: the server entry may hold only serverUrl (no type, oauth, headers or variables)")
         zips = sorted((self.root / "dist").glob("*.zip"), key=lambda path: path.stat().st_mtime)
         if zips:
             newest = zips[-1]
@@ -109,6 +121,14 @@ class Checker:
             self.fail("bin: a top-level bin/ path is not allowed (claude.ai refuses it)")
         if (self.root / "plugin.json").exists():
             self.fail("plugin.json: a root plugin.json is a second Grok manifest; keep it at openai/plugin.json")
+
+    def check_antigravity_logo(self):
+        manifest = self.load(ANTIGRAVITY_MANIFEST)
+        if manifest is None:
+            return
+        logo = manifest.get("logo")
+        if not isinstance(logo, str) or not logo or not (self.root / logo).is_file():
+            self.fail(f"{ANTIGRAVITY_MANIFEST}: logo {logo} does not exist")
 
     def check_openai_interface(self):
         manifest = self.load("openai/plugin.json")
@@ -169,6 +189,7 @@ class Checker:
         self.check_names_and_versions()
         self.check_servers()
         self.check_layout()
+        self.check_antigravity_logo()
         self.check_openai_interface()
         self.check_readme()
         self.check_secrets()
