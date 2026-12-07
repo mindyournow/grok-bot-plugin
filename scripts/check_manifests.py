@@ -4,10 +4,12 @@
 Usage: python3 scripts/check_manifests.py [repo-root]
 
 Exits 0 when every rule holds, else 1 with one line per failure. The rules:
-every manifest has the same name and version; every MCP config names the one
-server with the one URL (and the transport type its client expects); no
-top-level bin/ and no root plugin.json; the OpenAI listing fields stay inside
-OpenAI's limits; the README has real prose; no credential-looking text.
+the Grok Bot, Claude, Gemini and Antigravity manifests share one name and
+version; the OpenAI manifest carries the OpenAI portal entry's package name and
+a version above 1.0.0; every MCP config names the one server with the one URL
+(and the transport type its client expects); no top-level bin/ and no root
+plugin.json; the OpenAI listing fields stay inside OpenAI's limits; the README
+has real prose; no credential-looking text.
 The Antigravity CLI manifest sits in .antigravity-plugin/plugin.json (its logo
 file must exist), and its MCP file is mcp_config.json: one server keyed myn
 holding only serverUrl.
@@ -24,13 +26,20 @@ NAME = "mind-your-now"
 SERVER_URL = "https://api.mindyournow.com/mcp"
 ANTIGRAVITY_MANIFEST = ".antigravity-plugin/plugin.json"
 ANTIGRAVITY_SERVER_KEY = "myn"  # short key: agy caps mcp_<plugin>_<server>_<tool> at 64 characters
-MANIFESTS = [
+SHARED_MANIFESTS = [
     ".cursor-plugin/plugin.json",
     ".claude-plugin/plugin.json",
-    "openai/plugin.json",
     "gemini-extension.json",
     ANTIGRAVITY_MANIFEST,
 ]
+OPENAI_MANIFEST = "openai/plugin.json"
+# The OpenAI portal entry "Mind Your Now" (plugin_asdk_app_694622e5feb88191bc240c9c49419746)
+# already holds a package with this name, at version 1.0.0. The portal refuses a ZIP whose
+# plugin.json names anything else, so never change it back to "mind-your-now" (MIN-1214).
+# Keep these two constants and openai_package_problems in step with build_openai_zip.py.
+OPENAI_PACKAGE_NAME = "app-694622e5feb88191bc240c9c49419746"
+OPENAI_PORTAL_VERSION = (1, 0, 0)
+VERSION_PATTERN = re.compile(r"([0-9]+)\.([0-9]+)\.([0-9]+)")  # used with fullmatch
 INTERFACE_LIMITS = {
     "displayName": 30,
     "shortDescription": 30,
@@ -42,6 +51,22 @@ INTERFACE_ICONS = ("logo", "composerIcon")
 MIN_README_WORDS = 40
 SECRET_PATTERNS = ("Bearer ", "client_secret", "api_key=")
 SECRET_SCAN_SKIP = {".git", "dist", "assets", "scripts"}
+
+
+def openai_package_problems(manifest):
+    """Why the portal entry would refuse this OpenAI plugin.json; empty when it is fine."""
+    problems = []
+    name = manifest.get("name")
+    if name != OPENAI_PACKAGE_NAME:
+        problems.append(f"name is {name!r}, expected {OPENAI_PACKAGE_NAME!r} (the OpenAI portal entry's package name)")
+    version = manifest.get("version")
+    match = VERSION_PATTERN.fullmatch(version) if isinstance(version, str) else None
+    portal = ".".join(str(part) for part in OPENAI_PORTAL_VERSION)
+    if match is None:
+        problems.append(f"version is {version!r}, expected MAJOR.MINOR.PATCH above {portal}")
+    elif tuple(int(part) for part in match.groups()) <= OPENAI_PORTAL_VERSION:
+        problems.append(f"version {version} must be greater than {portal}, the portal entry's current version")
+    return problems
 
 
 class Checker:
@@ -65,7 +90,7 @@ class Checker:
 
     def check_names_and_versions(self):
         versions = {}
-        for relative in MANIFESTS:
+        for relative in SHARED_MANIFESTS:
             manifest = self.load(relative)
             if manifest is None:
                 continue
@@ -75,6 +100,13 @@ class Checker:
         if len(set(versions.values())) > 1:
             listed = ", ".join(f"{path}={version}" for path, version in versions.items())
             self.fail(f"version mismatch across manifests: {listed}")
+
+    def check_openai_package(self):
+        manifest = self.load(OPENAI_MANIFEST)
+        if manifest is None:
+            return
+        for problem in openai_package_problems(manifest):
+            self.fail(f"{OPENAI_MANIFEST}: {problem}")
 
     def check_server_map(self, label, config, expected_type, expected_key=NAME, url_field="url"):
         servers = config.get("mcpServers") if isinstance(config, dict) else None
@@ -187,6 +219,7 @@ class Checker:
 
     def run(self):
         self.check_names_and_versions()
+        self.check_openai_package()
         self.check_servers()
         self.check_layout()
         self.check_antigravity_logo()

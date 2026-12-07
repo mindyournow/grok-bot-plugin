@@ -112,7 +112,10 @@ this README, and the license.
 - **ChatGPT and Codex (Agent Plugins):** `openai/plugin.json`. The upload ZIP
   places it at the ZIP root with a generated `mcp.json` (`type: streamable-http`);
   build it with `scripts/build_openai_zip.py`. The ZIP lands in `dist/`, which
-  is not committed.
+  is not committed: today it is `dist/mind-your-now-openai-1.1.0.zip`. Its
+  `name` is `app-694622e5feb88191bc240c9c49419746`, the package name of the
+  existing OpenAI portal entry, because the portal refuses any other name; its
+  version must be above 1.0.0, the entry's current version.
 - **Gemini CLI:** `gemini-extension.json` (`type: http`).
 - **Antigravity CLI:** `.antigravity-plugin/plugin.json` and `mcp_config.json`
   (`serverUrl`, server key `myn`). Antigravity loads neither `.mcp.json` nor
@@ -133,10 +136,13 @@ python3 scripts/build_openai_zip.py
 and `mcp.json` are never loaded, are expected: those files belong to Claude and
 Grok Bot. Do not use `--strict`.
 
-`check_manifests.py` checks that every package names the same server URL and
-version, that the OpenAI listing fields stay inside OpenAI's limits, and that no
-file carries credential-looking text. It also checks the Antigravity manifest
-and `mcp_config.json`. Both scripts need only Python 3.
+`check_manifests.py` checks that the Grok Bot, Claude, Gemini and Antigravity
+packages share one name and version, that the OpenAI package carries the portal
+entry's package name and a version above 1.0.0, that every package names the
+same server URL, that the OpenAI listing fields stay inside OpenAI's limits, and
+that no file carries credential-looking text. It also checks the Antigravity
+manifest's logo and `mcp_config.json`. `build_openai_zip.py` refuses the same
+wrong name or version. Both scripts need only Python 3.
 
 ## Troubleshooting
 

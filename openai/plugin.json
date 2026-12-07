@@ -1,7 +1,7 @@
 {
   "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
-  "name": "mind-your-now",
-  "version": "0.1.0",
+  "name": "app-694622e5feb88191bc240c9c49419746",
+  "version": "1.1.0",
   "description": "Manage tasks and daily planning in Mind Your Now. Connect your account to review priorities, capture tasks, and work through your Daily Debrief.",
   "author": { "name": "Mind Your Now", "email": "support@mindyournow.com", "url": "https://www.mindyournow.com" },
   "homepage": "https://www.mindyournow.com",
