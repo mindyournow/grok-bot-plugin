@@ -1,7 +1,8 @@
 # Mind Your Now for AI assistants
 
 Connect your Mind Your Now account to manage tasks, review priorities, and work
-through your daily debrief from Grok Bot, Claude, ChatGPT, Codex, and Gemini CLI.
+through your daily debrief from Grok Bot, Claude, ChatGPT, Codex, Antigravity
+CLI, and Gemini CLI.
 
 This one repository holds a package for each assistant. Every package connects to
 the same Mind Your Now server and carries the same workflow skill. The packages
@@ -62,16 +63,37 @@ claude --plugin-dir ./grok-bot-plugin
 ChatGPT and Codex. Once it is listed, add **Mind Your Now** from the plugin
 directory in either app and sign in when it asks.
 
-## Install in Gemini CLI
+## Install in Antigravity CLI
 
-Install the extension straight from this repository, then sign in when Gemini
-CLI opens the browser:
+Antigravity CLI (`agy`) installs Mind Your Now straight from this repository:
+
+```bash
+agy plugin install https://github.com/mindyournow/grok-bot-plugin
+```
+
+Then open `/plugin` in `agy`, expand **mind-your-now** under **Installed**, and
+choose **Sign in**. Sign in to Mind Your Now in your browser and allow access.
+`agy` itself must be signed in first.
+
+The install was checked on 2026-12-07; signing in through `agy` has not been
+tested yet. See [verification](docs/verification.md).
+
+Mind Your Now is not listed in Antigravity's plugin marketplace. The
+marketplace carries Google and partner plugins, and partners apply through an
+intake form.
+
+### Gemini CLI
+
+Gemini CLI was replaced by Antigravity CLI on June 18, 2026 for unpaid, Google
+One, and Google AI Pro and Ultra users. Organizations with a Gemini Code Assist
+Standard or Enterprise license still use Gemini CLI, and can install the
+extension with:
 
 ```bash
 gemini extensions install https://github.com/mindyournow/grok-bot-plugin
 ```
 
-Listing in the Gemini CLI extension gallery is pending.
+## Try it
 
 Try these requests in any assistant:
 
@@ -92,20 +114,29 @@ this README, and the license.
   build it with `scripts/build_openai_zip.py`. The ZIP lands in `dist/`, which
   is not committed.
 - **Gemini CLI:** `gemini-extension.json` (`type: http`).
+- **Antigravity CLI:** `.antigravity-plugin/plugin.json` and `mcp_config.json`
+  (`serverUrl`, server key `myn`). Antigravity loads neither `.mcp.json` nor
+  `mcp.json`.
 
 ## Validate
 
 Run these from the repository root before a release:
 
 ```bash
+agy plugin validate .
 claude plugin validate .
 python3 scripts/check_manifests.py
 python3 scripts/build_openai_zip.py
 ```
 
+`agy plugin validate .` must report no errors. Its two warnings, that `.mcp.json`
+and `mcp.json` are never loaded, are expected: those files belong to Claude and
+Grok Bot. Do not use `--strict`.
+
 `check_manifests.py` checks that every package names the same server URL and
 version, that the OpenAI listing fields stay inside OpenAI's limits, and that no
-file carries credential-looking text. Both scripts need only Python 3.
+file carries credential-looking text. It also checks the Antigravity manifest
+and `mcp_config.json`. Both scripts need only Python 3.
 
 ## Troubleshooting
 
@@ -131,6 +162,10 @@ Sources:
 - [Grok Bot: connect plugins](https://cursor.com/help/grok-bot/connect-plugins)
 - [Grok Bot: use the computer and apps](https://docs.x.ai/grok-bot/computer-and-apps)
 - [Cursor plugin format and submission](https://cursor.com/docs/reference/plugins)
+- [Antigravity: build plugins](https://antigravity.google/docs/build-plugins/)
+- [Antigravity: plugins](https://antigravity.google/docs/plugins/)
+- [Antigravity: MCP servers](https://antigravity.google/docs/mcp/)
+- [Transitioning Gemini CLI to Antigravity CLI](https://developers.googleblog.com/an-important-update-transitioning-gemini-cli-to-antigravity-cli/)
 
 ## License
 
