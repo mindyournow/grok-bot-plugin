@@ -1,7 +1,7 @@
 # Candidate verification
 
 Package and endpoint checks ran on 2026-09-09 UTC. An in-app run against
-production ran on 2026-11-29.
+production ran on 2026-11-29. An Antigravity CLI install ran on 2026-12-07.
 
 | Check | Result |
 | --- | --- |
@@ -57,6 +57,26 @@ Two things a user will notice:
 This run installed the connector by URL. It does not cover installing the
 packaged plugin (the manifest and the skill in this repository) from the
 catalog.
+
+## Antigravity CLI run
+
+Run on 2026-12-07 at 14:40 UTC with Antigravity CLI (`agy`) 1.5.25 on Linux.
+The planning run earlier that day used `agy` 1.5.14; `agy update` was not run,
+so the version changed by `agy`'s own update. `agy plugin list --json` printed
+`[]` before the run.
+
+| Step | Result |
+| --- | --- |
+| Planner run of the documented command on `main` (`f3038d5`), 2026-12-07 about 14:30 UTC, `agy` 1.5.14: `agy plugin install https://github.com/mindyournow/grok-bot-plugin` | Installed by converting `gemini-extension.json`: `✔ skills : 1 installed (mind-your-now)`, `✔ mcpServers : 1 installed (mind-your-now)`. `agy plugin list --json` showed source `gemini-cli`, server `mind-your-now`, no display name or logo. Then uninstalled |
+| `agy plugin validate .` in this repository | Passed: manifest `.antigravity-plugin/plugin.json`, skills 1, mcpServers 1, 0 errors, 2 warnings (`.mcp.json` and `mcp.json` are never loaded) |
+| `agy plugin validate https://github.com/mindyournow/grok-bot-plugin/tree/feature/min-1213` | Passed with the same 2 warnings; the branch URL resolved, so the install used it |
+| `agy plugin install https://github.com/mindyournow/grok-bot-plugin/tree/feature/min-1213` | Installed: `✔ skills : 1 installed (mind-your-now)`, `✔ mcpServers : 1 installed (myn)`, followed by `If the mind-your-now MCP server needs you to sign in, open /plugin, expand mind-your-now under Installed, and choose Sign in.` |
+| `agy plugin list --json` | One entry: name `mind-your-now`, version `0.1.0`, source `antigravity`, skills `mind-your-now`, mcpServers `myn`. The native manifest won over the Gemini conversion |
+| Sign in to Mind Your Now through `/plugin` | Not run: agy is not signed in on this machine (it opened at `You are currently not signed in. Select login method`); signing in to agy (Google) and allowing Mind Your Now access in the browser are the operator's steps |
+| Authenticated tool call (list Critical Now tasks) | Not run: depends on the sign-in above |
+| `agy plugin uninstall mind-your-now` | `Uninstalled plugin "mind-your-now"`; `agy plugin list --json` printed `[]`, the starting state |
+
+The documented command resolves main; run it again after this branch merges and add its row.
 
 ## Edge protection observation
 
