@@ -61,9 +61,9 @@ catalog.
 ## Antigravity CLI run
 
 Run on 2026-12-07 at 14:40 UTC with Antigravity CLI (`agy`) 1.5.25 on Linux.
-The planning run earlier that day used `agy` 1.5.14; `agy update` was not run,
-so the version changed by `agy`'s own update. `agy plugin list --json` printed
-`[]` before the run.
+The plan recorded `agy` 1.5.14 for its earlier run that day. The `agy` binary
+on this machine was last replaced at 14:22:59 UTC, before this run; this run
+did not run `agy update`. `agy plugin list --json` printed `[]` before the run.
 
 | Step | Result |
 | --- | --- |
