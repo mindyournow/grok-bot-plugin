@@ -6,10 +6,13 @@ Usage: python3 scripts/build_openai_zip.py [repo-root]
 The ZIP root holds plugin.json (copied from openai/plugin.json), a generated
 mcp.json whose single server uses "type": "streamable-http", and the shared
 README, LICENSE, skill and icon. The repo's own mcp.json (the Grok Bot file)
-is read, never changed. Python 3 standard library only.
+is read, never changed. It refuses an openai/plugin.json whose name is not the
+OpenAI portal entry's package name or whose version is not above 1.0.0.
+Python 3 standard library only.
 """
 
 import json
+import re
 import sys
 import zipfile
 from pathlib import Path
@@ -24,6 +27,13 @@ COPIED_FILES = [
     "assets/logo-square.png",
 ]
 FORBIDDEN_MANIFEST_KEYS = ("hooks", "apps", "mcpServers")
+# The OpenAI portal entry "Mind Your Now" (plugin_asdk_app_694622e5feb88191bc240c9c49419746)
+# already holds a package with this name, at version 1.0.0. The portal refuses a ZIP whose
+# plugin.json names anything else, so never change it back to "mind-your-now" (MIN-1214).
+# Keep these two constants and openai_package_problems in step with check_manifests.py.
+OPENAI_PACKAGE_NAME = "app-694622e5feb88191bc240c9c49419746"
+OPENAI_PORTAL_VERSION = (1, 0, 0)
+VERSION_PATTERN = re.compile(r"([0-9]+)\.([0-9]+)\.([0-9]+)")  # used with fullmatch
 
 
 class BuildError(Exception):
@@ -59,6 +69,22 @@ def icon_paths(manifest):
     return [interface[key] for key in ("logo", "composerIcon") if interface.get(key)]
 
 
+def openai_package_problems(manifest):
+    """Why the portal entry would refuse this OpenAI plugin.json; empty when it is fine."""
+    problems = []
+    name = manifest.get("name")
+    if name != OPENAI_PACKAGE_NAME:
+        problems.append(f"name is {name!r}, expected {OPENAI_PACKAGE_NAME!r} (the OpenAI portal entry's package name)")
+    version = manifest.get("version")
+    match = VERSION_PATTERN.fullmatch(version) if isinstance(version, str) else None
+    portal = ".".join(str(part) for part in OPENAI_PORTAL_VERSION)
+    if match is None:
+        problems.append(f"version is {version!r}, expected MAJOR.MINOR.PATCH above {portal}")
+    elif tuple(int(part) for part in match.groups()) <= OPENAI_PORTAL_VERSION:
+        problems.append(f"version {version} must be greater than {portal}, the portal entry's current version")
+    return problems
+
+
 def check_manifest(root, manifest):
     for key in FORBIDDEN_MANIFEST_KEYS:
         if key in manifest:
@@ -67,8 +93,9 @@ def check_manifest(root, manifest):
         # Icon paths are relative to the ZIP root, which mirrors the repo root.
         if not (root / icon).is_file():
             raise BuildError(f"icon {icon} named in openai/plugin.json does not exist")
-    if not manifest.get("version"):
-        raise BuildError("openai/plugin.json has no version")
+    problems = openai_package_problems(manifest)
+    if problems:
+        raise BuildError(f"openai/plugin.json: {problems[0]}")
 
 
 def write_member(archive, name, data):

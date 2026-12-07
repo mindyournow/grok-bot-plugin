@@ -86,5 +86,7 @@ holds every value to paste or upload for each portal.
 
 `.cursor-plugin/plugin.json` and `mcp.json` must not change while xAI's review
 is open: they are the Grok Bot package xAI is reviewing. Every other catalog has
-its own files (see the README's package layout), and
-`python3 scripts/check_manifests.py` keeps them in step.
+its own files (see the README's package layout).
+`python3 scripts/check_manifests.py` keeps them in step, except that the OpenAI
+manifest carries the OpenAI portal entry's package name and its own version
+(see the README).
